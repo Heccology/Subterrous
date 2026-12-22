@@ -10,7 +10,7 @@
       "item": "minecraft:redstone"
     },
     "W": {
-      "item": "subterrous:wolfram_nugget"
+      "tag": "c:nuggets/tungsten"
     }
   },
   "pattern": [

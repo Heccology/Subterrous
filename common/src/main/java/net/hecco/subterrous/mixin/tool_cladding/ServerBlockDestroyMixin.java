@@ -25,10 +25,12 @@ public abstract class ServerBlockDestroyMixin {
     @Inject(method = "destroyBlockProgress", at = @At("HEAD"))
     private void subterrous$claddingEffectParticles(int breakerId, BlockPos pos, int progress, CallbackInfo ci) {
         Optional<ServerPlayer> player = server.getPlayerList().getPlayers().stream().filter((i) -> i.getId() == breakerId).findFirst();
-        if (player.isPresent() && player.get().getMainHandItem().has(STComponents.TOOL_CLADDING.get())) {
-            ToolCladding cladding = player.get().getMainHandItem().get(STComponents.TOOL_CLADDING.get());
-            if (cladding.material().effects().has(ToolCladdingEffectComponents.PARTICLE_EFFECT)) {
-                player.get().serverLevel().sendParticles(cladding.material().effects().get(ToolCladdingEffectComponents.PARTICLE_EFFECT), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, player.get().serverLevel().random.nextIntBetweenInclusive(1, 2), 0.3, 0.3, 0.3, 0.1);
+        if (player != null) {
+            if (player.isPresent() && player.get().getMainHandItem().has(STComponents.TOOL_CLADDING.get())) {
+                ToolCladding cladding = player.get().getMainHandItem().get(STComponents.TOOL_CLADDING.get());
+                if (cladding.material().effects().has(ToolCladdingEffectComponents.PARTICLE_EFFECT)) {
+                    player.get().serverLevel().sendParticles(cladding.material().effects().get(ToolCladdingEffectComponents.PARTICLE_EFFECT), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, player.get().serverLevel().random.nextIntBetweenInclusive(1, 2), 0.3, 0.3, 0.3, 0.1);
+                }
             }
         }
     }

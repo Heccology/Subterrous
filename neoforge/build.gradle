@@ -9,12 +9,13 @@ repositories {
 
 
 base {
-    archivesName = "${mod_id}-neoforge-${minecraft_version}-BETA"
+    archivesName = "${mod_id}-neoforge-${minecraft_version}"
 }
 
 dependencies {
 //    implementation files(rootProject.file("_dependencies/nexuslib-neoforge-1.21.1-${nexuslib_version}.jar"))
 //    implementation files(rootProject.file("_dependencies/biolith-neoforge-3.0.14.jar"))
+    implementation("curse.maven:biolith-852512:8435635")
     implementation("curse.maven:nexuslib-1279113:10400058")
     //JEI
     compileOnlyApi ("curse.maven:jei-238222:7420587")

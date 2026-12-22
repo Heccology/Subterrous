@@ -6,7 +6,7 @@
       "item": "minecraft:iron_ingot"
     },
     "C": {
-      "item": "subterrous:citrine_shard"
+      "tag": "c:gems/citrine"
     }
   },
   "pattern": [

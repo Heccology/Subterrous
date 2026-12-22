@@ -12,7 +12,7 @@
       "item": "subterrous:sparkgel"
     },
     "W": {
-      "item": "subterrous:wolfram_ingot"
+      "tag": "c:ingots/tungsten"
     }
   },
   "pattern": [

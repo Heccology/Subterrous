@@ -4,6 +4,7 @@
     "version": "${version}",
     "name": "${mod_name}",
     "description": "${description}",
+    "accessWidener": "subterrous.accesswidener",
     "authors": [
         {
             "name": "${mod_author}",
@@ -64,10 +65,9 @@
         "fabricloader": ">=${fabric_loader_version}",
         "fabric-api": "*",
         "minecraft": "${minecraft_version}",
-        "java": ">=${java_version}"
-    },
-    "suggests": {
-        "another-mod": "*"
+        "java": ">=${java_version}",
+        "nexuslib": ">=${nexuslib_version}",
+        "biolith": ">=${biolith_version}"
     }
 }
   

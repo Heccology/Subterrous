@@ -25,5 +25,9 @@ public class STBiomeTagProvider extends BiomeTagsProvider {
                 .add(STBiomes.ROOTWOOD_THICKET)
                 .add(STBiomes.REDSTONE_CAVES)
         ;
+        tag(STTags.BiomeTags.IS_UNDERGROUND)
+                .add(STBiomes.ROOTWOOD_THICKET)
+                .add(STBiomes.REDSTONE_CAVES)
+        ;
     }
 }

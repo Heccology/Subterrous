@@ -6,7 +6,7 @@
       "item": "minecraft:daylight_detector"
     },
     "C": {
-      "item": "subterrous:citrine_shard"
+      "tag": "c:gems/citrine"
     },
     "c": {
       "item": "minecraft:clock"

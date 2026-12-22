@@ -85,6 +85,7 @@ public class ThrowingPick extends AbstractArrow implements ItemSupplier {
 
     @Override
     protected void onHitBlock(@NotNull BlockHitResult result) {
+        super.onHitBlock(result);
         blockSide = result.getDirection();
         embeddedRotOffset = random.nextFloat()*45;
         this.shakeTime = 24;
@@ -149,7 +150,6 @@ public class ThrowingPick extends AbstractArrow implements ItemSupplier {
                             Math.abs(this.getZ() - player1.getZ()) < 5
             );
         }
-        super.onHitBlock(result);
         inGround = shouldBeInGround;
     }
 

@@ -14,7 +14,7 @@ repositories {
 }
 
 base {
-    archivesName = "${mod_id}-fabric-${minecraft_version}-BETA"
+    archivesName = "${mod_id}-fabric-${minecraft_version}"
 }
 
 dependencies {
@@ -27,7 +27,7 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 
 //    modImplementation files(rootProject.file("_dependencies/nexuslib-fabric-1.21.1-${nexuslib_version}.jar"))
-//    modImplementation "curse.maven:lithostitched-936015:9170707"
+    modImplementation("curse.maven:biolith-852512:8435634")
     modImplementation("curse.maven:nexuslib-1279113:10400057")
 //    modImplementation files(rootProject.file("_dependencies/biolith-fabric-3.0.14.jar"))
 

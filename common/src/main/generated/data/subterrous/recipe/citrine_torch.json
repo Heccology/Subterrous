@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "C": {
-      "item": "subterrous:citrine_shard"
+      "tag": "c:gems/citrine"
     },
     "T": {
       "item": "minecraft:torch"

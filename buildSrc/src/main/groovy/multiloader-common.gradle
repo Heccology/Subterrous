@@ -87,7 +87,8 @@ processResources {
             'group'                        : project.group, //Else we target the task's group.
             'minecraft_version'            : minecraft_version,
             'minecraft_version_range'      : minecraft_version_range,
-            'lithostitched_version_range'  : lithostitched_version_range,
+            'biolith_version'  : biolith_version,
+            'biolith_version_range'  : biolith_version_range,
             'fabric_version'               : fabric_version,
             'fabric_loader_version'        : fabric_loader_version,
             'nexuslib_version'        : nexuslib_version,

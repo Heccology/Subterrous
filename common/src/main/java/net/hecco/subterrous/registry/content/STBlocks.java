@@ -179,6 +179,7 @@ public class STBlocks {
 
     public static final BlockFamilyCreator ROOTWOOD = new BlockFamilyCreator(Subterrous.MOD_ID, "rootwood", () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0f, 5.0f).sound(STSounds.ROOTWOOD.get()).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY))
             .planks()
+            .updateProperties(() -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0f, 5.0f).sound(STSounds.ROOTWOOD.get()).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY), Mineables.AXE, MinMiningToolTier.NONE)
             .stairs().slab()
             .logs(true, false, false, true, true)
             .addExistingBlock("rootwood_door", ROOTWOOD_DOOR, Mineables.AXE, MinMiningToolTier.NONE, (family) -> List.of())
@@ -189,6 +190,7 @@ public class STBlocks {
 
     public static final BlockFamilyCreator VIRID = new BlockFamilyCreator(Subterrous.MOD_ID, "virid", () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).mapColor(DyeColor.LIME).sound(SoundType.CHERRY_WOOD))
             .planks()
+            .updateProperties(() -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).mapColor(DyeColor.LIME).sound(SoundType.CHERRY_WOOD), Mineables.AXE, MinMiningToolTier.NONE)
             .stairs().slab()
             .logs(true, false, true, false, true)
             .door(STBlockItemRegistries.BlockSetTypes.VIRID, true).trapdoor(STBlockItemRegistries.BlockSetTypes.VIRID, true)

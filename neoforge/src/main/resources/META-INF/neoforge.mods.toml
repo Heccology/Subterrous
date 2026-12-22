@@ -34,18 +34,18 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
-modId = "lithostitched"
+modId = "biolith"
 type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
-versionRange = "${lithostitched_version_range}"
+versionRange = "${biolith_version_range}"
 ordering = "NONE"
 side = "BOTH"
 
-#[[dependencies.${mod_id}]] TODO: fix this
-#modId = "nexuslib"
-#type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
-#versionRange = "[1.2.0-BETA-1,)" #hecco why the F*** did you put letters in the version name and NOT THE JAR :skull: (aka cannot require nexus because the versions wont line up)
-#ordering = "NONE"
-#side = "BOTH"
+[[dependencies.${mod_id}]]
+modId = "nexuslib"
+type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
+versionRange = "[1.2.3,)" #hecco why the F*** did you put letters in the version name and NOT THE JAR :skull: (aka cannot require nexus because the versions wont line up)
+ordering = "NONE"
+side = "BOTH"
 
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't

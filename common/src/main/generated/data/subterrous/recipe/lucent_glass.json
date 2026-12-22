@@ -6,7 +6,7 @@
       "item": "minecraft:glass"
     },
     "C": {
-      "item": "subterrous:citrine_shard"
+      "tag": "c:gems/citrine"
     }
   },
   "pattern": [

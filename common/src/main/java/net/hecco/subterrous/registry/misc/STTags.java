@@ -188,9 +188,15 @@ public class STTags {
 
     public static class BiomeTags {
         public static final TagKey<Biome> CAVE_DWELLING_BLOCKING = createTagKey("cave_dwelling_blocking");
+        public static final TagKey<Biome> IS_UNDERGROUND = createCommonTag("is_underground");
 
         private static TagKey<Biome> createTagKey(String id) {
             return TagKey.create(Registries.BIOME, Subterrous.id(id));
+        }
+
+        private static TagKey<Biome> createCommonTag(String name) {
+            return TagKey.create(Registries.BIOME,
+                    ResourceLocation.fromNamespaceAndPath("c", name));
         }
     }
 }

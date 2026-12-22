@@ -15,6 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
@@ -212,9 +213,9 @@ public class STRecipeProvider extends NLRecipeProvider {
                     .pattern(" W ")
                     .define('#', BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("minecraft", entry.getKey() == null ? "glass" : entry.getKey().getName() + "_stained_glass")))
                     .define('R', Items.REDSTONE)
-                    .define('W', STItems.WOLFRAM_NUGGET.get())
-                    .unlockedBy(getHasName(STItems.WOLFRAM_INGOT.get()), has(STItems.WOLFRAM_INGOT.get()))
-                    .unlockedBy(getHasName(STItems.WOLFRAM_NUGGET.get()), has(STItems.WOLFRAM_NUGGET.get()))
+                    .define('W', STTags.ItemTags.C_TUNGSTEN_NUGGETS)
+                    .unlockedBy(getHasName(STItems.WOLFRAM_INGOT.get()), has(STTags.ItemTags.C_TUNGSTEN_INGOTS))
+                    .unlockedBy(getHasName(STItems.WOLFRAM_NUGGET.get()), has(STTags.ItemTags.C_TUNGSTEN_NUGGETS))
                     .group("glass_bulb")
                     .save(exporter);
         }
@@ -256,10 +257,10 @@ public class STRecipeProvider extends NLRecipeProvider {
                 .pattern("C#C")
                 .pattern(" c ")
                 .define('#', Items.DAYLIGHT_DETECTOR)
-                .define('C', STItems.CITRINE_SHARD.get())
+                .define('C', STTags.ItemTags.C_CITRINE)
                 .define('c', Items.CLOCK)
                 .unlockedBy(getHasName(Items.DAYLIGHT_DETECTOR), has(Items.DAYLIGHT_DETECTOR))
-                .unlockedBy(getHasName(STItems.CITRINE_SHARD.get()), has(STItems.CITRINE_SHARD.get()))
+                .unlockedBy(getHasName(STItems.CITRINE_SHARD.get()), has(STTags.ItemTags.C_CITRINE))
                 .save(exporter);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, STBlocks.STOCHASTOR.get(), 1)
@@ -293,11 +294,11 @@ public class STRecipeProvider extends NLRecipeProvider {
                 .pattern("DDW")
                 .pattern("RS ")
                 .pattern("DDW")
-                .define('W', STItems.WOLFRAM_INGOT.get())
+                .define('W', STTags.ItemTags.C_TUNGSTEN_INGOTS)
                 .define('D', Items.COBBLED_DEEPSLATE)
                 .define('R', Items.REDSTONE)
                 .define('S', STItems.SPARKGEL.get())
-                .unlockedBy(getHasName(STItems.WOLFRAM_INGOT.get()), has(STItems.WOLFRAM_INGOT.get()))
+                .unlockedBy(getHasName(STItems.WOLFRAM_INGOT.get()), has(STTags.ItemTags.C_TUNGSTEN_INGOTS))
                 .unlockedBy(getHasName(Items.REDSTONE), has(Items.REDSTONE))
                 .unlockedBy(getHasName(STItems.SPARKGEL.get()), has(STItems.SPARKGEL.get()))
                 .save(exporter);
@@ -386,7 +387,7 @@ public class STRecipeProvider extends NLRecipeProvider {
 
 
         offerCrystalTorch(exporter, STBlocks.AMETHYST_TORCH.get().asItem(), Items.AMETHYST_SHARD);
-        offerCrystalTorch(exporter, STBlocks.CITRINE_TORCH.get().asItem(), STItems.CITRINE_SHARD.get());
+        offerCrystalTorch(exporter, STBlocks.CITRINE_TORCH.get().asItem(), STTags.ItemTags.C_CITRINE);
         offerCrystalTorch(exporter, STBlocks.QUARTZ_TORCH.get().asItem(), Items.QUARTZ);
         offerCrystalTorch(exporter, STBlocks.EMERALD_TORCH.get().asItem(), Items.EMERALD);
         offerCrystalTorch(exporter, STBlocks.DIAMOND_TORCH.get().asItem(), Items.DIAMOND);
@@ -514,8 +515,8 @@ public class STRecipeProvider extends NLRecipeProvider {
                 .pattern("# #")
                 .pattern("C#C")
                 .define('#', Items.IRON_INGOT)
-                .define('C', STItems.CITRINE_SHARD.get())
-                .unlockedBy(getHasName(STItems.CITRINE_SHARD.get()), has(STItems.CITRINE_SHARD.get()))
+                .define('C', STTags.ItemTags.C_CITRINE)
+                .unlockedBy(getHasName(STItems.CITRINE_SHARD.get()), has(STTags.ItemTags.C_CITRINE))
                 .save(exporter);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, STBlocks.LUCENT_GLASS.get(), 2)
@@ -523,8 +524,8 @@ public class STRecipeProvider extends NLRecipeProvider {
                 .pattern("C#C")
                 .pattern(" C ")
                 .define('#', Items.GLASS)
-                .define('C', STItems.CITRINE_SHARD.get())
-                .unlockedBy(getHasName(STItems.CITRINE_SHARD.get()), has(STItems.CITRINE_SHARD.get()))
+                .define('C', STTags.ItemTags.C_CITRINE)
+                .unlockedBy(getHasName(STItems.CITRINE_SHARD.get()), has(STTags.ItemTags.C_CITRINE))
                 .save(exporter);
         stainedGlassPaneFromStainedGlass(exporter, STBlocks.LUCENT_GLASS_PANE.get(), STBlocks.LUCENT_GLASS.get());
 
@@ -700,6 +701,18 @@ public class STRecipeProvider extends NLRecipeProvider {
                 .define('C', crystal)
                 .define('T', Items.TORCH)
                 .unlockedBy(getHasName(crystal), has(crystal))
+                .unlockedBy(getHasName(Items.TORCH), has(Items.TORCH))
+                .save(exporter);
+    }
+
+    private void offerCrystalTorch(RecipeOutput exporter, Item torch, TagKey<Item> crystal) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, torch, 4)
+                .pattern(" T ")
+                .pattern("TCT")
+                .pattern(" T ")
+                .define('C', crystal)
+                .define('T', Items.TORCH)
+                .unlockedBy("has_crystal", has(crystal))
                 .unlockedBy(getHasName(Items.TORCH), has(Items.TORCH))
                 .save(exporter);
     }

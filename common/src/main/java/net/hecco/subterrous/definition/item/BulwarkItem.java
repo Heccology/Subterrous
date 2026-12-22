@@ -32,6 +32,7 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -148,7 +149,7 @@ public class BulwarkItem extends Item implements Equipable {
         super.inventoryTick(stack, level, entity, slotId, isSelected);
     }
 
-    private static void removeAttributeModifiers(LivingEntity player) {
+    public static void removeAttributeModifiers(LivingEntity player) {
         removeAttribute(player, Attributes.GRAVITY, "bulwark_gravity");
         removeAttribute(player, Attributes.JUMP_STRENGTH, "bulwark_jump_strength");
         removeAttribute(player, Attributes.MOVEMENT_SPEED, "bulwark_movement_speed");
