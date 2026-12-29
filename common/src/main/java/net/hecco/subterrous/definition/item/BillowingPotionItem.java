@@ -47,7 +47,7 @@ public class BillowingPotionItem extends ThrowablePotionItem {
             Component one = Component.translatable(failsafe1);
             Component two = Component.translatable(failsafe2 + potion_name);
 
-            return Component.literal(one.getString() + " " + two.getString());
+            return Component.literal(one.getString() + two.getString());
         }
         return base;
     }
