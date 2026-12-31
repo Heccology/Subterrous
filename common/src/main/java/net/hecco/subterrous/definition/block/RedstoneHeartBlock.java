@@ -13,6 +13,7 @@ import net.hecco.subterrous.registry.misc.STTags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
@@ -86,12 +88,41 @@ public class RedstoneHeartBlock extends Block implements EntityBlock {
         super.attack(state, world, pos, player);
     }
 
+    private static boolean areChunksLoaded(Level level, BlockPos pos, int blockRadius) {
+        int minChunkX = SectionPos.blockToSectionCoord(pos.getX() - blockRadius);
+        int maxChunkX = SectionPos.blockToSectionCoord(pos.getX() + blockRadius);
+        int minChunkZ = SectionPos.blockToSectionCoord(pos.getZ() - blockRadius);
+        int maxChunkZ = SectionPos.blockToSectionCoord(pos.getZ() + blockRadius);
+        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+                if (level.getChunkSource().getChunkNow(chunkX, chunkZ) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static void markChunkUnsaved(Level level, BlockPos pos) {
+        if (level.getChunkSource().getChunkNow(
+                SectionPos.blockToSectionCoord(pos.getX()),
+                SectionPos.blockToSectionCoord(pos.getZ())) != null) {
+            level.blockEntityChanged(pos);
+        }
+    }
+
     public static boolean canPulse(Level world, BlockPos pos) {
+        if (!areChunksLoaded(world, pos, 2)) {
+            return false;
+        }
         return world.getBestNeighborSignal(pos) > 0 || world.getDirectSignalTo(pos) > 0;
     }
 
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor world, BlockPos pos, BlockPos neighborPos) {
+        if (world instanceof Level level && !areChunksLoaded(level, pos, 2)) {
+            return super.updateShape(state, direction, neighborState, world, pos, neighborPos);
+        }
         if (world.getBestNeighborSignal(pos) > 0 || world.getDirectSignalTo(pos) > 0) {
             BlockEntity entity = world.getBlockEntity(pos);
             if (entity instanceof RedstoneHeartBlockEntity entity1 && state.getValue(STABLE)) {
@@ -156,7 +187,11 @@ public class RedstoneHeartBlock extends Block implements EntityBlock {
 
     private boolean isFullyCovered(ServerLevel level, BlockPos pos) {
         for (Direction direction : Direction.values()) {
-            if (!level.getBlockState(pos.relative(direction)).isCollisionShapeFullBlock(level, pos.relative(direction))) {
+            BlockPos neighborPos = pos.relative(direction);
+            LevelChunk chunk = level.getChunkSource().getChunkNow(
+                    SectionPos.blockToSectionCoord(neighborPos.getX()),
+                    SectionPos.blockToSectionCoord(neighborPos.getZ()));
+            if (chunk == null || !chunk.getBlockState(neighborPos).isCollisionShapeFullBlock(level, neighborPos)) {
                 return false;
             }
         }
@@ -269,75 +304,97 @@ public class RedstoneHeartBlock extends Block implements EntityBlock {
     }
 
     public void tick(Level level, BlockPos pos, BlockState state, RedstoneHeartBlockEntity entity) {
-        if (!state.is(this)) return;
-        if (!level.isClientSide() && entity.nextPulseGameTime == 0 && entity.nextResetGameTime == 0) {
-            entity.nextPulseGameTime = level.getGameTime() + level.random.nextIntBetweenInclusive(20, 600);
-            entity.setChanged();
+        if (level.isClientSide() || !state.is(this)) return;
+        long gameTime = level.getGameTime();
+        if (entity.nextPulseGameTime == 0 && entity.nextResetGameTime == 0) {
+            entity.nextPulseGameTime = gameTime + level.random.nextIntBetweenInclusive(20, 600);
+            markChunkUnsaved(level, pos);
         }
 
 //        Subterrous.LOGGER.info("heart pulse time: " + entity.nextPulseGameTime + " game time: " + level.getGameTime() + " next reset time: " + entity.nextResetGameTime);
-        if ((entity.nextPulseGameTime - 900 > level.getGameTime()) && entity.nextResetGameTime == 0) {
-            entity.nextPulseGameTime = level.getGameTime() + 1;
-            entity.setChanged();
+        if ((entity.nextPulseGameTime - 900 > gameTime) && entity.nextResetGameTime == 0) {
+            entity.nextPulseGameTime = gameTime + 1;
+            markChunkUnsaved(level, pos);
         }
-        if (canPulse(level, pos) && level.getGameTime() >= entity.nextPulseGameTime && entity.nextResetGameTime == 0) {
+        if (entity.nextResetGameTime == 0 && gameTime >= entity.nextPulseGameTime && canPulse(level, pos)) {
             level.setBlockAndUpdate(pos, state.setValue(PULSING, true));
-            if (!level.isClientSide()) {
-                if (!isFullyCovered((ServerLevel) level, pos)) {
-                    ((ServerLevel) level).sendParticles(STParticles.REDSTONE_PULSE.get(), pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f, 1, 0, 0, 0, 0);
+            if (!isFullyCovered((ServerLevel) level, pos)) {
+                ((ServerLevel) level).sendParticles(STParticles.REDSTONE_PULSE.get(), pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f, 1, 0, 0, 0, 0);
+            }
+            entity.nextResetGameTime = gameTime + 15;
+            entity.nextPulseGameTime = 0;
+            markChunkUnsaved(level, pos);
+            int i = 0;
+            for (Direction dir : Direction.values()) {
+                BlockPos neighborPos = pos.relative(dir);
+                LevelChunk neighborChunk = level.getChunkSource().getChunkNow(
+                        SectionPos.blockToSectionCoord(neighborPos.getX()),
+                        SectionPos.blockToSectionCoord(neighborPos.getZ()));
+                if (neighborChunk != null && neighborChunk.getBlockState(neighborPos).is(STBlocks.REDSTONE_CRYSTAL_BLOCK.get())) {
+                    i++;
                 }
-                entity.nextResetGameTime = level.getGameTime() + 15;
-                entity.nextPulseGameTime = 0;
-                entity.setChanged();
-                int i = 0;
-                for (Direction dir : Direction.values()) {
-                    if (level.getBlockState(pos.relative(dir)).is(STBlocks.REDSTONE_CRYSTAL_BLOCK.get())) i++;
-                }
-                if (i > 0) {
-                    level.playSound(null, pos, STSounds.REDSTONE_HEART_PULSE.get(), SoundSource.BLOCKS, Mth.lerp(level.random.nextFloat(), 1.75f, 2.5f), Mth.lerp(level.random.nextFloat(), 0.8f, 1.2f));
-                } else {
-                    level.playSound(null, pos, STSounds.REDSTONE_HEART_PULSE_SMALL.get(), SoundSource.BLOCKS, Mth.lerp(level.random.nextFloat(), 1.0f, 1.5f), Mth.lerp(level.random.nextFloat(), 0.8f, 1.2f));
-                }
-                level.gameEvent(null, GameEvent.BLOCK_ACTIVATE, pos);
-                if (Services.CONFIG.getBoolConfigValue("redstoneHeartPulses")) {
-                    for (int dx = -RADIUS; dx <= RADIUS; dx++) {
-                        for (int dy = -RADIUS; dy <= RADIUS; dy++) {
-                            for (int dz = -RADIUS; dz <= RADIUS; dz++) {
-                                if (pos.offset(dx, dy, dz) != pos) {
-                                    BlockPos radiusPos = pos.offset(dx, dy, dz);
-                                    BlockState conductedBlock = level.getBlockState(radiusPos);
-
-                                    if (isInDistance(pos, radiusPos, RADIUS)) {
-                                        if (conductedBlock.is(STTags.BlockTags.REDSTONE_HEART_PULSE_CONDUCTIVE)) {
-                                            level.scheduleTick(radiusPos, level.getBlockState(radiusPos).getBlock(), getDistance(pos, radiusPos));
-                                        } else if (conductedBlock.getBlock() instanceof RedStoneOreBlock) {
-                                            level.setBlock(radiusPos, level.getBlockState(radiusPos).setValue(RedStoneOreBlock.LIT, true), 2);
-                                        }
-                                    }
+            }
+            if (i > 0) {
+                level.playSound(null, pos, STSounds.REDSTONE_HEART_PULSE.get(), SoundSource.BLOCKS, Mth.lerp(level.random.nextFloat(), 1.75f, 2.5f), Mth.lerp(level.random.nextFloat(), 0.8f, 1.2f));
+            } else {
+                level.playSound(null, pos, STSounds.REDSTONE_HEART_PULSE_SMALL.get(), SoundSource.BLOCKS, Mth.lerp(level.random.nextFloat(), 1.0f, 1.5f), Mth.lerp(level.random.nextFloat(), 0.8f, 1.2f));
+            }
+            level.gameEvent(null, GameEvent.BLOCK_ACTIVATE, pos);
+            if (Services.CONFIG.getBoolConfigValue("redstoneHeartPulses")) {
+                BlockPos.MutableBlockPos radiusPos = new BlockPos.MutableBlockPos();
+                int radiusSq = RADIUS * RADIUS;
+                for (int dx = -RADIUS; dx <= RADIUS; dx++) {
+                    for (int dy = -RADIUS; dy <= RADIUS; dy++) {
+                        int y = pos.getY() + dy;
+                        if (level.isOutsideBuildHeight(y)) {
+                            continue;
+                        }
+                        for (int dz = -RADIUS; dz <= RADIUS; dz++) {
+                            int distSq = dx * dx + dy * dy + dz * dz;
+                            if (distSq == 0 || distSq >= radiusSq) {
+                                continue;
+                            }
+                            int x = pos.getX() + dx;
+                            int z = pos.getZ() + dz;
+                            LevelChunk targetChunk = level.getChunkSource().getChunkNow(
+                                    SectionPos.blockToSectionCoord(x),
+                                    SectionPos.blockToSectionCoord(z));
+                            if (targetChunk == null) {
+                                continue;
+                            }
+                            radiusPos.set(x, y, z);
+                            BlockState conductedBlock = targetChunk.getBlockState(radiusPos);
+                            if (conductedBlock.is(STTags.BlockTags.REDSTONE_HEART_PULSE_CONDUCTIVE)) {
+                                BlockPos targetPos = radiusPos.immutable();
+                                level.scheduleTick(targetPos, conductedBlock.getBlock(), getDistance(pos, targetPos));
+                            } else if (conductedBlock.getBlock() instanceof RedStoneOreBlock && !conductedBlock.getValue(RedStoneOreBlock.LIT)) {
+                                BlockPos targetPos = radiusPos.immutable();
+                                if (areChunksLoaded(level, targetPos, 1)) {
+                                    level.setBlock(targetPos, conductedBlock.setValue(RedStoneOreBlock.LIT, true), 2);
                                 }
                             }
                         }
                     }
                 }
-                List<Entity> entities = level.getEntities(null, new AABB(pos).inflate(6, 6, 6));
-                for (Entity targetEntity : entities) {
-                    if (targetEntity instanceof RedstoneHeartConductive redstoneEntity) {
-                        redstoneEntity.onHeartPulse();
-                    }
-                    if (targetEntity instanceof LivingEntity living && living.hasEffect(STEffects.RED_FEVER)) {
-                        living.hurt(new DamageSource(
-                                living.level().registryAccess()
-                                        .registryOrThrow(Registries.DAMAGE_TYPE)
-                                        .getHolderOrThrow(STDataRegistries.DamageTypes.REDRIFT), living, living), 4.0F);
-                        RedFeverEffect.sparkArc((ServerLevel) level, living, pos);
-                    }
+            }
+            List<Entity> entities = level.getEntities(null, new AABB(pos).inflate(6, 6, 6));
+            for (Entity targetEntity : entities) {
+                if (targetEntity instanceof RedstoneHeartConductive redstoneEntity) {
+                    redstoneEntity.onHeartPulse();
+                }
+                if (targetEntity instanceof LivingEntity living && living.hasEffect(STEffects.RED_FEVER)) {
+                    living.hurt(new DamageSource(
+                            living.level().registryAccess()
+                                    .registryOrThrow(Registries.DAMAGE_TYPE)
+                                    .getHolderOrThrow(STDataRegistries.DamageTypes.REDRIFT), living, living), 4.0F);
+                    RedFeverEffect.sparkArc((ServerLevel) level, living, pos);
                 }
             }
-        } else if (state.getValue(PULSING) && level.getGameTime() >= entity.nextResetGameTime) {
+        } else if (state.getValue(PULSING) && gameTime >= entity.nextResetGameTime && areChunksLoaded(level, pos, 2)) {
             level.setBlockAndUpdate(pos, state.setValue(PULSING, false));
-            entity.nextPulseGameTime = level.getGameTime() + level.random.nextIntBetweenInclusive(200, 700);
+            entity.nextPulseGameTime = gameTime + level.random.nextIntBetweenInclusive(200, 700);
             entity.nextResetGameTime = 0;
-            entity.setChanged();
+            markChunkUnsaved(level, pos);
         }
     }
 
@@ -350,7 +407,6 @@ public class RedstoneHeartBlock extends Block implements EntityBlock {
         } else {
             entity.nextAmbientSound--;
         }
-        tick(level, pos, state, entity);
     }
 
         @Override
